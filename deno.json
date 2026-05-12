@@ -1,0 +1,21 @@
+{
+  "nodeModulesDir": "manual",
+  "unstable": ["sloppy-imports"],
+  "compilerOptions": {
+    "verbatimModuleSyntax": false
+  },
+  "imports": {
+    "#package.json": "./package.json",
+    "crypto": "node:crypto",
+    "fs": "node:fs",
+    "http": "node:http",
+    "os": "node:os",
+    "path": "node:path",
+    "stream": "node:stream",
+    "buffer": "node:buffer",
+    "util": "node:util",
+    "tls": "node:tls",
+    "fs/promises": "node:fs/promises",
+    "@sentry/profiling-node": "./stubs/sentry-profiling-node.js"
+  }
+}
