@@ -19,6 +19,24 @@ async function ensureApp() {
 
   initPromise = (async () => {
     try {
+      // libpg-query's emscripten loader resolves its .wasm next to its own
+      // module in the eszip compile dir (/var/tmp/sb-compile-trex/postgres-meta),
+      // but the eszip omits binary assets read from disk at runtime, so the load
+      // aborts with ENOENT and every pg-meta query 500s. Seed the wasm from the
+      // real function path before app.js pulls libpg-query in (mirrors the
+      // supabase-storage plugin; copyFile is blocklisted in the edge runtime).
+      try {
+        const fnPath = Deno.env.get("TREX_FUNCTION_PATH") || ".";
+        const { mkdirSync, readFileSync, writeFileSync } = await import("node:fs");
+        const wasmRel = "/node_modules/libpg-query/wasm/libpg-query.wasm";
+        const targetDir = "/var/tmp/sb-compile-trex/postgres-meta/node_modules/libpg-query/wasm";
+        mkdirSync(targetDir, { recursive: true });
+        writeFileSync(targetDir + "/libpg-query.wasm", readFileSync(fnPath + "/postgres-meta" + wasmRel));
+        console.log("[pg-meta] Seeded libpg-query.wasm into compile dir");
+      } catch (e) {
+        console.log("[pg-meta] wasm seed skipped:", e.message);
+      }
+
       const { build } = await import("../dist/server/app.js");
       app = build({
         disableRequestLogging: true,
